@@ -4,6 +4,8 @@ let express = require("express");
 let bodyParser = require("body-parser");
 let app = express();
 
+app.use(express.static(__dirname + "/public"));
+
 app.use(cors());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
