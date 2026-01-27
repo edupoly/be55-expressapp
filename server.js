@@ -2,7 +2,7 @@ let fs = require("fs");
 let cors = require("cors");
 let express = require("express");
 let bodyParser = require("body-parser");
-
+let { mid1 } = require("./middlewares/product-middlewares");
 let productsRouter = require("./routes/products/product.routes");
 let studentsRouter = require("./routes/students/student.routes");
 
@@ -14,15 +14,12 @@ app.use(cors());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 
-function mid1(req, res, next) {
-  console.log("simple middleware called");
-  next();
-}
+app.use("/products", mid1);
 
-app.use("/products", mid1, productsRouter);
+app.use("/products", productsRouter);
 app.use("/students", studentsRouter);
 
-app.get("/", (req, res) => {
+app.get("/abc", (req, res) => {
   res.send("Hi ra chinna... etlunnaru");
 });
 
