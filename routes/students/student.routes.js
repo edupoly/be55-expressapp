@@ -3,7 +3,8 @@ let router = express.Router();
 let fs = require("fs");
 //POST request handling bodyParser
 router.get("/", (req, res) => {
-  console.log(req.body);
+  console.log("body::", req.body);
+  console.log("cookies::", req.cookies);
   var buf = fs.readFileSync("./students.txt");
   var students = JSON.parse(buf.toString());
   res.send(students);
