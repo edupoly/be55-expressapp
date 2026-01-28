@@ -2,7 +2,7 @@ let fs = require("fs");
 let cors = require("cors");
 let express = require("express");
 let bodyParser = require("body-parser");
-
+let { checkCredentials } = require("./utils");
 let { mid1 } = require("./middlewares/product-middlewares");
 let productsRouter = require("./routes/products/product.routes");
 let studentsRouter = require("./routes/students/student.routes");
@@ -21,9 +21,35 @@ app.use(cookieParser());
 
 app.use("/products", mid1);
 
+async function checkCookieAuth(req, res, next) {
+  let user = await checkCredentials(req.cookies);
+
+  if (user) {
+    next();
+  } else {
+    res.redirect("/login.html");
+  }
+}
+app.post("/login", async (req, res) => {
+  var user = await checkCredentials(req.body);
+  if (user) {
+    res.cookie("username", user.username);
+    res.cookie("password", user.password);
+    res.cookie("userId", user.id);
+    res.redirect("/UserTodos.html");
+  } else {
+    res.redirect("/login-error-page.html");
+  }
+});
+app.get("/logout", (req, res) => {
+  res.clearCookie("username");
+  res.clearCookie("password");
+  res.clearCookie("userId");
+  res.send("Cookie cleared");
+});
 app.use("/products", productsRouter);
-app.use("/students", studentsRouter);
-app.use("/todos", todosRouter);
+app.use("/students", checkCookieAuth, studentsRouter);
+app.use("/todos", checkCookieAuth, todosRouter);
 
 app.get("/abc", (req, res) => {
   res.cookie("coo1", "praveen");
