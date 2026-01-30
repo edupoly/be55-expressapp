@@ -2,7 +2,8 @@ let fs = require("fs");
 let cors = require("cors");
 let express = require("express");
 let bodyParser = require("body-parser");
-
+let cookieParser = require("cookie-parser");
+let session = require("express-session");
 let productsRouter = require("./routes/products/product.routes");
 let studentsRouter = require("./routes/students/student.routes");
 
@@ -13,6 +14,35 @@ app.use(express.static(__dirname + "/public"));
 app.use(cors());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
+
+app.use((req, res, next) => {
+  console.log("req recieved", req.session, req.cookies);
+  next();
+});
+
+app.use(cookieParser());
+
+app.use((req, res, next) => {
+  console.log("req recieved", req.session, req.cookies);
+  next();
+});
+
+app.use(session({ secret: "Evariki cheppaku" }));
+
+app.use((req, res, next) => {
+  console.log("req recieved", req.session, req.cookies);
+  next();
+});
+
+app.get("/count", (req, res) => {
+  console.log(req.session);
+  if (req.session.count) {
+    req.session.count++;
+  } else {
+    req.session.count = 1;
+  }
+  res.send(`<h1>Count:${req.session.count}</h1>`);
+});
 
 function mid1(req, res, next) {
   console.log("simple middleware called");
