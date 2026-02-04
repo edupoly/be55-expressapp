@@ -1,10 +1,15 @@
 let fs = require("fs");
 let cors = require("cors");
 let express = require("express");
+let jwt = require("jsonwebtoken");
 let bodyParser = require("body-parser");
-let { mid1 } = require("./middlewares/product-middlewares");
+let {
+  mid1,
+  checkAuthentication,
+} = require("./middlewares/product-middlewares");
 let productsRouter = require("./routes/products/product.routes");
 let studentsRouter = require("./routes/students/student.routes");
+const { checkCredentials } = require("./utils/user.utils");
 
 let app = express();
 
@@ -14,7 +19,18 @@ app.use(cors());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 
-app.use("/products", mid1);
+app.post("/login", async (req, res) => {
+  let user = await checkCredentials(req.body);
+  if (user) {
+    var token = jwt.sign({ ...user }, "edo secret");
+    res.header("token", token);
+    res.send("Bagunnava");
+  } else {
+    res.send("evarra nuvvu");
+  }
+});
+
+app.use(checkAuthentication);
 
 app.use("/products", productsRouter);
 app.use("/students", studentsRouter);
